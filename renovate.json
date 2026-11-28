@@ -6,6 +6,7 @@
     "helpers:pinGitHubActionDigestsToSemver"
   ],
 
+  "forkProcessing": "enabled",
   "rangeStrategy": "pin",
   "minimumReleaseAge": "2 days",
 
