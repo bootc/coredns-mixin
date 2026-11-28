@@ -10,7 +10,7 @@ local lower(x) =
 
 {
   _config+:: {
-    corednsRunbookURLPattern: 'https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-%s',
+    corednsRunbookURLPattern: 'https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-%s',
   },
 
   prometheusAlerts+::

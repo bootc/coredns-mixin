@@ -27,14 +27,14 @@ tests:
       exp_annotations:
         summary: "CoreDNS has disappeared from Prometheus target discovery."
         description: "CoreDNS has disappeared from Prometheus target discovery."
-        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednsdown"
+        runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednsdown"
     - exp_labels:
         severity: critical
         cluster: c
       exp_annotations:
         summary: "CoreDNS has disappeared from Prometheus target discovery."
         description: "CoreDNS has disappeared from Prometheus target discovery."
-        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednsdown"
+        runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednsdown"
   - eval_time: 75m
     alertname: CoreDNSDown
     exp_alerts:
@@ -44,7 +44,7 @@ tests:
       exp_annotations:
         summary: "CoreDNS has disappeared from Prometheus target discovery."
         description: "CoreDNS has disappeared from Prometheus target discovery."
-        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednsdown"
+        runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednsdown"
 
 # CoreDNSErrorsHigh fires only for the cluster returning SERVFAIL.
 - interval: 1m
@@ -67,7 +67,7 @@ tests:
       exp_annotations:
         summary: "CoreDNS is returning SERVFAIL."
         description: "CoreDNS is returning SERVFAIL for 50% of requests."
-        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednserrorshigh"
+        runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednserrorshigh"
     - exp_labels:
         severity: critical
         cluster: a
@@ -76,7 +76,7 @@ tests:
       exp_annotations:
         summary: "CoreDNS is returning SERVFAIL."
         description: "CoreDNS is returning SERVFAIL for 50% of requests."
-        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednserrorshigh"
+        runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednserrorshigh"
 
 # The same upstream fails health checks from cluster a only.
 - interval: 1m
@@ -99,4 +99,4 @@ tests:
       exp_annotations:
         summary: "CoreDNS health checks have failed to upstream server."
         description: "CoreDNS health checks have failed to upstream server 192.0.2.53:53."
-        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednsforwardhealthcheckfailurecount"
+        runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednsforwardhealthcheckfailurecount"

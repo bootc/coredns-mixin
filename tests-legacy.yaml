@@ -27,7 +27,7 @@ tests:
       exp_annotations:
         summary: "CoreDNS is experiencing high latency forwarding requests."
         description: "CoreDNS has 99th percentile latency of 8.15104 seconds forwarding requests to 192.0.2.53:53."
-        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednsforwardlatencyhigh"
+        runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednsforwardlatencyhigh"
 
 - interval: 1m
   input_series:
@@ -47,7 +47,7 @@ tests:
       exp_annotations:
         summary: "CoreDNS is returning SERVFAIL for forward requests."
         description: "CoreDNS is returning SERVFAIL for 50% of forward requests to 192.0.2.53:53."
-        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednsforwarderrorshigh"
+        runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednsforwarderrorshigh"
     - exp_labels:
         severity: critical
         job: kube-dns
@@ -56,7 +56,7 @@ tests:
       exp_annotations:
         summary: "CoreDNS is returning SERVFAIL for forward requests."
         description: "CoreDNS is returning SERVFAIL for 50% of forward requests to 192.0.2.53:53."
-        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednsforwarderrorshigh"
+        runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednsforwarderrorshigh"
 
 - interval: 1m
   input_series:
@@ -74,7 +74,7 @@ tests:
       exp_annotations:
         summary: "CoreDNS health checks have failed to upstream server."
         description: "CoreDNS health checks have failed to upstream server 192.0.2.53:53."
-        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednsforwardhealthcheckfailurecount"
+        runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednsforwardhealthcheckfailurecount"
 
 # The 1.11+ metric names must not fire the legacy alerts.
 - interval: 1m

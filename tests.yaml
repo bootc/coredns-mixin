@@ -21,7 +21,7 @@ tests:
       exp_annotations:
         summary: "CoreDNS has disappeared from Prometheus target discovery."
         description: "CoreDNS has disappeared from Prometheus target discovery."
-        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednsdown"
+        runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednsdown"
 
 # CoreDNSLatencyHigh: every request lands between 4.096s and 8.192s.
 - interval: 1m
@@ -47,7 +47,7 @@ tests:
       exp_annotations:
         summary: "CoreDNS is experiencing high 99th percentile latency."
         description: "CoreDNS has 99th percentile latency of 8.15104 seconds for server dns://:53 zone . ."
-        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednslatencyhigh"
+        runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednslatencyhigh"
 
 # CoreDNSErrorsHigh: half of all responses are SERVFAIL, so both severities fire.
 - interval: 1m
@@ -67,7 +67,7 @@ tests:
       exp_annotations:
         summary: "CoreDNS is returning SERVFAIL."
         description: "CoreDNS is returning SERVFAIL for 50% of requests."
-        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednserrorshigh"
+        runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednserrorshigh"
     - exp_labels:
         severity: critical
         job: kube-dns
@@ -75,7 +75,7 @@ tests:
       exp_annotations:
         summary: "CoreDNS is returning SERVFAIL."
         description: "CoreDNS is returning SERVFAIL for 50% of requests."
-        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednserrorshigh"
+        runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednserrorshigh"
 
 # CoreDNSErrorsHigh: 2% SERVFAIL fires the warning only.
 - interval: 1m
@@ -95,7 +95,7 @@ tests:
       exp_annotations:
         summary: "CoreDNS is returning SERVFAIL."
         description: "CoreDNS is returning SERVFAIL for 2% of requests."
-        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednserrorshigh"
+        runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednserrorshigh"
 
 # CoreDNSForwardLatencyHigh: every forwarded request to one upstream takes
 # between 4.096s and 8.192s.
@@ -120,7 +120,7 @@ tests:
       exp_annotations:
         summary: "CoreDNS is experiencing high latency forwarding requests."
         description: "CoreDNS has 99th percentile latency of 8.15104 seconds forwarding requests to 192.0.2.53:53."
-        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednsforwardlatencyhigh"
+        runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednsforwardlatencyhigh"
 
 # CoreDNSForwardErrorsHigh: half of one upstream's responses are SERVFAIL;
 # the other upstream is healthy and must not alert.
@@ -145,7 +145,7 @@ tests:
       exp_annotations:
         summary: "CoreDNS is returning SERVFAIL for forward requests."
         description: "CoreDNS is returning SERVFAIL for 50% of forward requests to 192.0.2.53:53."
-        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednsforwarderrorshigh"
+        runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednsforwarderrorshigh"
     - exp_labels:
         severity: critical
         job: kube-dns
@@ -155,7 +155,7 @@ tests:
       exp_annotations:
         summary: "CoreDNS is returning SERVFAIL for forward requests."
         description: "CoreDNS is returning SERVFAIL for 50% of forward requests to 192.0.2.53:53."
-        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednsforwarderrorshigh"
+        runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednsforwarderrorshigh"
 
 # CoreDNSForwardHealthcheckFailureCount: one upstream fails every health
 # check. A failing upstream of another plugin built on the shared proxy
@@ -181,7 +181,7 @@ tests:
       exp_annotations:
         summary: "CoreDNS health checks have failed to upstream server."
         description: "CoreDNS health checks have failed to upstream server 192.0.2.53:53."
-        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednsforwardhealthcheckfailurecount"
+        runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednsforwardhealthcheckfailurecount"
 
 # CoreDNSForwardHealthcheckBrokenCount: all upstreams are unhealthy. This
 # metric kept its coredns_forward_* name in 1.11 and has no "to" label.
@@ -200,7 +200,7 @@ tests:
       exp_annotations:
         summary: "CoreDNS health checks have failed for all upstream servers."
         description: "CoreDNS health checks have failed for all upstream servers."
-        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednsforwardhealthcheckbrokencount"
+        runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednsforwardhealthcheckbrokencount"
 
 # The pre-1.11 metric names must not fire the default alerts.
 - interval: 1m
