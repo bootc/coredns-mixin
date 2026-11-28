@@ -29,7 +29,7 @@ dashboards_out: mixin.libsonnet config.libsonnet lib/dashboards.jsonnet dashboar
 lint: prometheus_alerts.yaml prometheus_alerts_legacy.yaml prometheus_alerts_multicluster.yaml
 	find . -name 'vendor' -prune -o -name '*.libsonnet' -print -o -name '*.jsonnet' -print | \
 		while read f; do \
-			$(JSONNET_FMT) "$$f" | diff -u "$$f" -; \
+			$(JSONNET_FMT) "$$f" | diff -u "$$f" - || exit 1; \
 		done
 
 	promtool check rules prometheus_alerts.yaml prometheus_alerts_legacy.yaml prometheus_alerts_multicluster.yaml
