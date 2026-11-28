@@ -1,12 +1,48 @@
 # Prometheus Monitoring Mixin for CoreDNS
-[![CircleCI](https://circleci.com/gh/povilasv/coredns-mixin/tree/master.svg?style=shield)](https://circleci.com/gh/povilasv/coredns-mixin)
+
+[![CI](https://github.com/bootc/coredns-mixin/actions/workflows/ci.yml/badge.svg)](https://github.com/bootc/coredns-mixin/actions/workflows/ci.yml)
 
 A set of Grafana dashboards & Prometheus alerts for CoreDNS.
+
+This is a continuation of
+[povilasv/coredns-mixin](https://github.com/povilasv/coredns-mixin), created by
+Povilas Versockas, which has had no commits since April 2023. Thanks to Povilas
+and to everyone who contributed there. Changes since then:
+
+* Alerts and dashboard use the forward plugin metrics of CoreDNS 1.11+, with a
+  switch for older versions.
+* Dashboard queries use `$__rate_interval`, from
+  [povilasv/coredns-mixin#12](https://github.com/povilasv/coredns-mixin/pull/12)
+  by Ryan J. Geyer.
+* Multi-cluster support, based on
+  [povilasv/coredns-mixin#16](https://github.com/povilasv/coredns-mixin/pull/16)
+  by daper.
+* A [runbook](runbook.md) for every alert, and a lower default threshold for
+  `CoreDNSForwardLatencyHigh` so that it can fire.
+* Tests that cover every alert, and CI on GitHub Actions.
 
 ## How to use
 
 This mixin is designed to be vendored into the repo with your infrastructure config.
 To do this, use [jsonnet-bundler](https://github.com/jsonnet-bundler/jsonnet-bundler):
+
+```sh
+jb install github.com/bootc/coredns-mixin@main
+```
+
+Then import it and set your configuration:
+
+```jsonnet
+(import 'github.com/bootc/coredns-mixin/mixin.libsonnet') + {
+  _config+:: {
+    corednsSelector: 'job="coredns"',
+  },
+}
+```
+
+The mixin provides `prometheusAlerts` and `grafanaDashboards`. The settings
+are in [config.libsonnet](config.libsonnet) and at the top of each file in
+[alerts/](alerts/).
 
 ## CoreDNS versions
 
@@ -27,7 +63,7 @@ For CoreDNS older than 1.11, set `corednsLegacyForwardMetrics` to restore the
 old names:
 
 ```jsonnet
-(import 'coredns-mixin/mixin.libsonnet') + {
+(import 'github.com/bootc/coredns-mixin/mixin.libsonnet') + {
   _config+:: {
     corednsLegacyForwardMetrics: true,
   },
@@ -54,36 +90,43 @@ The other alerts keep the cluster label in either mode.
 
 ## Generate config files
 
-You can manually generate the alerts, dashboards and rules files, but first you
-must install some tools:
+You can generate the alerts and dashboards yourself. First install
+[jsonnet](https://github.com/google/go-jsonnet) (which includes `jsonnetfmt`),
+[jsonnet-bundler](https://github.com/jsonnet-bundler/jsonnet-bundler) and
+`promtool` (part of [Prometheus](https://prometheus.io/download/)). For
+example:
 
-```
-$ go get github.com/jsonnet-bundler/jsonnet-bundler/cmd/jb
-$ brew install jsonnet
+```sh
+brew install jsonnet jsonnet-bundler prometheus
 ```
 
 Then, grab the mixin and its dependencies:
 
-```
-$ git clone https://github.com/povilasv/coredns-mixin
-$ cd coredns-mixin
-$ jb install
+```sh
+git clone https://github.com/bootc/coredns-mixin
+cd coredns-mixin
+jb install
 ```
 
 Finally, build the mixin:
 
-```
-$ make prometheus_alerts.yaml
-$ make dashboards_out
+```sh
+make prometheus_alerts.yaml
+make dashboards_out
 ```
 
-The `prometheus_alerts.yaml` file then need to passed
-to your Prometheus server, and the files in `dashboards_out` need to be imported
-into you Grafana server.  The exact details will depending on how you deploy your
-monitoring stack.
+`make lint test` checks the formatting, validates the rules and runs the
+alert tests.
+
+The `prometheus_alerts.yaml` file then needs to be passed to your Prometheus
+server, and the files in `dashboards_out` need to be imported into your Grafana
+server. The exact details depend on how you deploy your monitoring stack.
 
 ## Background
 
 * Each alert links to its section of the [runbook](runbook.md).
-* For more information about monitoring mixins, see this [design doc](https://docs.google.com/document/d/1A9xvzwqnFVSOZ5fD3blKODXfsat5fg6ZhnKu9LK3lB4/edit#).
-* CoreDNS Prometheus metrics plugin [docs](https://github.com/coredns/coredns/tree/master/plugin/metrics)
+* For more information about monitoring mixins, see the
+  [Monitoring Mixins](https://monitoring.mixins.dev/) project.
+* CoreDNS [*metrics* plugin](https://coredns.io/plugins/metrics/) and
+  [*forward* plugin](https://coredns.io/plugins/forward/#metrics) docs, which
+  list the metrics.
