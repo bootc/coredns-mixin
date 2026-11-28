@@ -42,6 +42,16 @@ the alerts and dashboard filter on.
 Dashboard queries use Grafana 7.2+'s `$__rate_interval` as the `rate()`
 range. On older Grafana, set `grafana72: false` to use a fixed `5m` range.
 
+## Multiple clusters
+
+If one Prometheus holds metrics from several clusters, told apart by a label,
+set `showMultiCluster: true` (and `clusterLabel` if the label isn't
+`cluster`). The dashboard gains a cluster selector, and `CoreDNSDown` fires per
+cluster rather than only when CoreDNS is down everywhere. It fires for a
+cluster that had a CoreDNS target in the last hour but has none up now. A
+cluster whose targets disappear entirely stops alerting after that hour.
+The other alerts keep the cluster label in either mode.
+
 ## Generate config files
 
 You can manually generate the alerts, dashboards and rules files, but first you
