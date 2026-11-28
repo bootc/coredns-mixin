@@ -84,5 +84,6 @@ monitoring stack.
 
 ## Background
 
+* Each alert links to its section of the [runbook](runbook.md).
 * For more information about monitoring mixins, see this [design doc](https://docs.google.com/document/d/1A9xvzwqnFVSOZ5fD3blKODXfsat5fg6ZhnKu9LK3lB4/edit#).
 * CoreDNS Prometheus metrics plugin [docs](https://github.com/coredns/coredns/tree/master/plugin/metrics)
