@@ -1,0 +1,24 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+
+  "extends": [
+    "config:best-practices",
+    "helpers:pinGitHubActionDigestsToSemver"
+  ],
+
+  "rangeStrategy": "pin",
+  "minimumReleaseAge": "2 days",
+
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update tool versions carrying a '# renovate:' annotation in the workflow env. A *_SHA256 line straight after the version is the checksum of a release asset, updated with it by the github-release-attachments datasource",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/.*\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+[A-Z0-9_]+_VERSION: (?<currentValue>\\S+)(?:\\s+[A-Z0-9_]+_SHA256: (?<currentDigest>[a-f0-9]{64}))?"
+      ]
+    }
+  ]
+}
