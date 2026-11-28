@@ -47,6 +47,13 @@
     grafana72: true,
     grafanaIntervalVar: if self.grafana72 then '$__rate_interval' else '5m',
 
+    // For a Prometheus that holds several clusters' metrics, told apart by
+    // clusterLabel. Adds a cluster selector to the dashboard and makes
+    // CoreDNSDown fire per cluster. The other alerts keep clusterLabel
+    // already, since they aggregate with without().
+    showMultiCluster: false,
+    clusterLabel: 'cluster',
+
     grafana+: {
       dashboardNamePrefix: '',
       dashboardTags: ['coredns-mixin'],

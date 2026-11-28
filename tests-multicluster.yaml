@@ -1,0 +1,102 @@
+# Tests for showMultiCluster: true. Only CoreDNSDown changes in this mode; the
+# other cases check that alerts keep the cluster label and fire per cluster.
+rule_files:
+  - prometheus_alerts_multicluster.yaml
+
+evaluation_interval: 1m
+
+tests:
+# Cluster a stays up. Cluster b's target is still scraped but down. Cluster c's
+# target disappears. b and c alert; a doesn't. c stops alerting once its last
+# sample is older than the 1h lookback.
+- interval: 1m
+  input_series:
+  - series: 'up{cluster="a",instance="10.0.0.1:9153",job="kube-dns",namespace="kube-system",pod="coredns-5b8f76bf-gl279"}'
+    values: '1x80'
+  - series: 'up{cluster="b",instance="10.1.0.1:9153",job="kube-dns",namespace="kube-system",pod="coredns-5b8f76bf-2ck8b"}'
+    values: '1x4 0x76'
+  - series: 'up{cluster="c",instance="10.2.0.1:9153",job="kube-dns",namespace="kube-system",pod="coredns-5b8f76bf-b4jzl"}'
+    values: '1x4 _x76'
+  alert_rule_test:
+  - eval_time: 30m
+    alertname: CoreDNSDown
+    exp_alerts:
+    - exp_labels:
+        severity: critical
+        cluster: b
+      exp_annotations:
+        summary: "CoreDNS has disappeared from Prometheus target discovery."
+        description: "CoreDNS has disappeared from Prometheus target discovery."
+        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednsdown"
+    - exp_labels:
+        severity: critical
+        cluster: c
+      exp_annotations:
+        summary: "CoreDNS has disappeared from Prometheus target discovery."
+        description: "CoreDNS has disappeared from Prometheus target discovery."
+        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednsdown"
+  - eval_time: 75m
+    alertname: CoreDNSDown
+    exp_alerts:
+    - exp_labels:
+        severity: critical
+        cluster: b
+      exp_annotations:
+        summary: "CoreDNS has disappeared from Prometheus target discovery."
+        description: "CoreDNS has disappeared from Prometheus target discovery."
+        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednsdown"
+
+# CoreDNSErrorsHigh fires only for the cluster returning SERVFAIL.
+- interval: 1m
+  input_series:
+  - series: 'coredns_dns_responses_total{cluster="a",instance="10.0.0.1:9153",job="kube-dns",namespace="kube-system",pod="coredns-5b8f76bf-gl279",plugin="errors",rcode="NOERROR",server="dns://:53",zone="."}'
+    values: '0+100x20'
+  - series: 'coredns_dns_responses_total{cluster="a",instance="10.0.0.1:9153",job="kube-dns",namespace="kube-system",pod="coredns-5b8f76bf-gl279",plugin="errors",rcode="SERVFAIL",server="dns://:53",zone="."}'
+    values: '0+100x20'
+  - series: 'coredns_dns_responses_total{cluster="b",instance="10.1.0.1:9153",job="kube-dns",namespace="kube-system",pod="coredns-5b8f76bf-2ck8b",plugin="errors",rcode="NOERROR",server="dns://:53",zone="."}'
+    values: '0+100x20'
+  alert_rule_test:
+  - eval_time: 15m
+    alertname: CoreDNSErrorsHigh
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: a
+        job: kube-dns
+        namespace: kube-system
+      exp_annotations:
+        summary: "CoreDNS is returning SERVFAIL."
+        description: "CoreDNS is returning SERVFAIL for 50% of requests."
+        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednserrorshigh"
+    - exp_labels:
+        severity: critical
+        cluster: a
+        job: kube-dns
+        namespace: kube-system
+      exp_annotations:
+        summary: "CoreDNS is returning SERVFAIL."
+        description: "CoreDNS is returning SERVFAIL for 50% of requests."
+        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednserrorshigh"
+
+# The same upstream fails health checks from cluster a only.
+- interval: 1m
+  input_series:
+  - series: 'coredns_proxy_healthcheck_failures_total{cluster="a",instance="10.0.0.1:9153",job="kube-dns",namespace="kube-system",pod="coredns-5b8f76bf-gl279",proxy_name="forward",to="192.0.2.53:53"}'
+    values: '0+2x20'
+  - series: 'coredns_proxy_healthcheck_failures_total{cluster="b",instance="10.1.0.1:9153",job="kube-dns",namespace="kube-system",pod="coredns-5b8f76bf-2ck8b",proxy_name="forward",to="192.0.2.53:53"}'
+    values: '0x20'
+  alert_rule_test:
+  - eval_time: 15m
+    alertname: CoreDNSForwardHealthcheckFailureCount
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: a
+        job: kube-dns
+        namespace: kube-system
+        proxy_name: forward
+        to: "192.0.2.53:53"
+      exp_annotations:
+        summary: "CoreDNS health checks have failed to upstream server."
+        description: "CoreDNS health checks have failed to upstream server 192.0.2.53:53."
+        runbook_url: "https://github.com/povilasv/coredns-mixin/tree/master/runbook.md#alert-name-corednsforwardhealthcheckfailurecount"

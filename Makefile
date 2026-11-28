@@ -7,7 +7,7 @@ else
 endif
 JSONNET_FMT := $(JSONNET_FMT_CMD) $(JSONNET_FMT_ARGS)
 
-all: fmt prometheus_alerts.yaml prometheus_alerts_legacy.yaml dashboards_out lint test 
+all: fmt prometheus_alerts.yaml prometheus_alerts_legacy.yaml prometheus_alerts_multicluster.yaml dashboards_out lint test 
 
 fmt:
 	find . -name 'vendor' -prune -o -name '*.libsonnet' -print -o -name '*.jsonnet' -print | \
@@ -19,20 +19,23 @@ prometheus_alerts.yaml: mixin.libsonnet config.libsonnet lib/alerts.jsonnet aler
 prometheus_alerts_legacy.yaml: mixin.libsonnet config.libsonnet lib/alerts-legacy.jsonnet alerts/*.libsonnet
 	jsonnet -J vendor -S lib/alerts-legacy.jsonnet > $@
 
+prometheus_alerts_multicluster.yaml: mixin.libsonnet config.libsonnet lib/alerts-multicluster.jsonnet alerts/*.libsonnet
+	jsonnet -J vendor -S lib/alerts-multicluster.jsonnet > $@
+
 dashboards_out: mixin.libsonnet config.libsonnet lib/dashboards.jsonnet dashboards/*.libsonnet
 	@mkdir -p dashboards_out
 	jsonnet -J vendor -m dashboards_out lib/dashboards.jsonnet
 
-lint: prometheus_alerts.yaml prometheus_alerts_legacy.yaml
+lint: prometheus_alerts.yaml prometheus_alerts_legacy.yaml prometheus_alerts_multicluster.yaml
 	find . -name 'vendor' -prune -o -name '*.libsonnet' -print -o -name '*.jsonnet' -print | \
 		while read f; do \
 			$(JSONNET_FMT) "$$f" | diff -u "$$f" -; \
 		done
 
-	promtool check rules prometheus_alerts.yaml prometheus_alerts_legacy.yaml
+	promtool check rules prometheus_alerts.yaml prometheus_alerts_legacy.yaml prometheus_alerts_multicluster.yaml
 
 clean:
-	rm -rf dashboards_out prometheus_alerts.yaml prometheus_alerts_legacy.yaml
+	rm -rf dashboards_out prometheus_alerts.yaml prometheus_alerts_legacy.yaml prometheus_alerts_multicluster.yaml
 
-test: prometheus_alerts.yaml prometheus_alerts_legacy.yaml
-	promtool test rules tests.yaml tests-legacy.yaml
+test: prometheus_alerts.yaml prometheus_alerts_legacy.yaml prometheus_alerts_multicluster.yaml
+	promtool test rules tests.yaml tests-legacy.yaml tests-multicluster.yaml

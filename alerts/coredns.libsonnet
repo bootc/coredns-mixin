@@ -11,9 +11,18 @@
           {
             alert: 'CoreDNSDown',
             'for': '15m',
-            expr: |||
-              absent(up{%(corednsSelector)s} == 1)
-            ||| % $._config,
+            // absent() can't tell clusters apart. In multi-cluster mode, alert
+            // for each cluster that had a CoreDNS target in the last hour but
+            // has none up now.
+            expr:
+              if $._config.showMultiCluster then |||
+                count by (%(clusterLabel)s) (max_over_time(up{%(corednsSelector)s}[1h]))
+                  unless
+                count by (%(clusterLabel)s) (up{%(corednsSelector)s} == 1)
+              ||| % $._config
+              else |||
+                absent(up{%(corednsSelector)s} == 1)
+              ||| % $._config,
             labels: {
               severity: 'critical',
             },
