@@ -37,6 +37,11 @@ old names:
 `corednsForwardProxyName` (default `'forward'`) sets the `proxy_name` value
 the alerts and dashboard filter on.
 
+## Grafana versions
+
+Dashboard queries use Grafana 7.2+'s `$__rate_interval` as the `rate()`
+range. On older Grafana, set `grafana72: false` to use a fixed `5m` range.
+
 ## Generate config files
 
 You can manually generate the alerts, dashboards and rules files, but first you

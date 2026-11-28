@@ -41,6 +41,12 @@
       then 'coredns_forward_healthcheck_failures_total'
       else 'coredns_proxy_healthcheck_failures_total',
 
+    // Range for rate() in dashboard queries. Grafana 7.2+ provides
+    // $__rate_interval; set grafana72 to false on older Grafana to use a
+    // fixed 5m window instead.
+    grafana72: true,
+    grafanaIntervalVar: if self.grafana72 then '$__rate_interval' else '5m',
+
     grafana+: {
       dashboardNamePrefix: '',
       dashboardTags: ['coredns-mixin'],
