@@ -148,23 +148,22 @@ API server.
 
 **Severity:** critical. **Fires when** the 99th percentile of replies from one
 upstream (`to`) has taken longer than `corednsForwardLatencyCriticalSeconds`
-(default 4s) for 10 minutes.
+(default 1s) for 10 minutes.
 
 ### Impact
 
-Queries sent to that upstream are slow. This feeds straight into
-`CoreDNSLatencyHigh`.
+Queries sent to that upstream are slow, and many are probably timing out. This
+feeds straight into `CoreDNSLatencyHigh`.
 
 ### Diagnosis
 
 Only replies that arrive are measured. Queries that time out aren't. The
-*forward* plugin's default `read_timeout` is 2s, so with plain DNS upstreams no
-measured reply can take much more than 2s. With the default threshold, this
-alert can then only fire if `read_timeout` has been raised, or for DNS-over-TLS
-upstreams, where the time to set up the connection is included. Slow
-plain-DNS upstreams more often show up as timeouts in `CoreDNSErrorsHigh`.
-Consider lowering `corednsForwardLatencyCriticalSeconds` below your
-`read_timeout`.
+*forward* plugin waits 2s for each upstream's reply by default (its
+`read_timeout`), so no plain-DNS reply is measured at much more than 2s. A p99
+above 1s means a large share of replies are arriving close to that limit. The
+queries that exceed it count as timeouts, and show up in `CoreDNSErrorsHigh`
+instead. If you raise `read_timeout`, raise
+`corednsForwardLatencyCriticalSeconds` with it.
 
 1. Find the slow upstream:
    ```promql

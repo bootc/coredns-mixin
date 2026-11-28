@@ -97,15 +97,22 @@ tests:
         description: "CoreDNS is returning SERVFAIL for 2% of requests."
         runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednserrorshigh"
 
-# CoreDNSForwardLatencyHigh: every forwarded request to one upstream takes
-# between 4.096s and 8.192s.
+# CoreDNSForwardLatencyHigh: every reply from one upstream takes between
+# 1.024s and 2.048s, just under forward's 2s read_timeout. The other
+# upstream answers within 0.512s and must not alert.
 - interval: 1m
   input_series:
-  - series: 'coredns_proxy_request_duration_seconds_bucket{instance="10.0.0.1:9153",job="kube-dns",namespace="kube-system",pod="coredns-5b8f76bf-gl279",proxy_name="forward",rcode="NOERROR",to="192.0.2.53:53",le="4.096"}'
+  - series: 'coredns_proxy_request_duration_seconds_bucket{instance="10.0.0.1:9153",job="kube-dns",namespace="kube-system",pod="coredns-5b8f76bf-gl279",proxy_name="forward",rcode="NOERROR",to="192.0.2.53:53",le="1.024"}'
     values: '0x20'
-  - series: 'coredns_proxy_request_duration_seconds_bucket{instance="10.0.0.1:9153",job="kube-dns",namespace="kube-system",pod="coredns-5b8f76bf-gl279",proxy_name="forward",rcode="NOERROR",to="192.0.2.53:53",le="8.192"}'
+  - series: 'coredns_proxy_request_duration_seconds_bucket{instance="10.0.0.1:9153",job="kube-dns",namespace="kube-system",pod="coredns-5b8f76bf-gl279",proxy_name="forward",rcode="NOERROR",to="192.0.2.53:53",le="2.048"}'
     values: '0+100x20'
   - series: 'coredns_proxy_request_duration_seconds_bucket{instance="10.0.0.1:9153",job="kube-dns",namespace="kube-system",pod="coredns-5b8f76bf-gl279",proxy_name="forward",rcode="NOERROR",to="192.0.2.53:53",le="+Inf"}'
+    values: '0+100x20'
+  - series: 'coredns_proxy_request_duration_seconds_bucket{instance="10.0.0.1:9153",job="kube-dns",namespace="kube-system",pod="coredns-5b8f76bf-gl279",proxy_name="forward",rcode="NOERROR",to="[2001:db8::53]:53",le="0.256"}'
+    values: '0x20'
+  - series: 'coredns_proxy_request_duration_seconds_bucket{instance="10.0.0.1:9153",job="kube-dns",namespace="kube-system",pod="coredns-5b8f76bf-gl279",proxy_name="forward",rcode="NOERROR",to="[2001:db8::53]:53",le="0.512"}'
+    values: '0+100x20'
+  - series: 'coredns_proxy_request_duration_seconds_bucket{instance="10.0.0.1:9153",job="kube-dns",namespace="kube-system",pod="coredns-5b8f76bf-gl279",proxy_name="forward",rcode="NOERROR",to="[2001:db8::53]:53",le="+Inf"}'
     values: '0+100x20'
   alert_rule_test:
   - eval_time: 15m
@@ -119,7 +126,7 @@ tests:
         to: "192.0.2.53:53"
       exp_annotations:
         summary: "CoreDNS is experiencing high latency forwarding requests."
-        description: "CoreDNS has 99th percentile latency of 8.15104 seconds forwarding requests to 192.0.2.53:53."
+        description: "CoreDNS has 99th percentile latency of 2.03776 seconds forwarding requests to 192.0.2.53:53."
         runbook_url: "https://github.com/bootc/coredns-mixin/blob/main/runbook.md#alert-name-corednsforwardlatencyhigh"
 
 # CoreDNSForwardErrorsHigh: half of one upstream's responses are SERVFAIL;

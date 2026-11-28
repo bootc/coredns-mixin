@@ -1,7 +1,10 @@
 {
   _config+:: {
     corednsSelector: error 'must provide selector for coredns',
-    corednsForwardLatencyCriticalSeconds: 4,
+    // The forward plugin waits 2s (read_timeout) for each upstream's reply
+    // and only measures the replies that arrive, so the threshold must be
+    // well below that. If you raise read_timeout, raise this with it.
+    corednsForwardLatencyCriticalSeconds: 1,
   },
   prometheusAlerts+:: {
     groups+: [
