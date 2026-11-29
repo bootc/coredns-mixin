@@ -17,6 +17,9 @@ and to everyone who contributed there. Changes since then:
 * Multi-cluster support, based on
   [povilasv/coredns-mixin#16](https://github.com/povilasv/coredns-mixin/pull/16)
   by daper.
+* The dashboard is built with grafonnet, replacing the archived grafonnet-lib,
+  and uses time series and stat panels instead of the deprecated graph and
+  singlestat panels.
 * A [runbook](runbook.md) for every alert, and a lower default threshold for
   `CoreDNSForwardLatencyHigh` so that it can fire.
 * Tests that cover every alert, and CI on GitHub Actions.
@@ -75,8 +78,12 @@ the alerts and dashboard filter on.
 
 ## Grafana versions
 
-Dashboard queries use Grafana 7.2+'s `$__rate_interval` as the `rate()`
-range. On older Grafana, set `grafana72: false` to use a fixed `5m` range.
+The dashboard is built with [grafonnet](https://github.com/grafana/grafonnet)
+from the Grafana 10.4 schema, using time series and stat panels, and targets
+Grafana 10.4 or later.
+
+Queries use `$__rate_interval` as the `rate()` range. To use a fixed range
+instead, set `grafanaIntervalVar`, for example to `'5m'`.
 
 ## Multiple clusters
 
