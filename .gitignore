@@ -1,6 +1,5 @@
 prometheus_alerts.yaml
 vendor
-jsonnetfile.lock.json
 dashboards_out
 prometheus_alerts_legacy.yaml
 prometheus_alerts_multicluster.yaml
