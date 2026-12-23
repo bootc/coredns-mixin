@@ -12,7 +12,7 @@ env:
   # renovate: datasource=go depName=github.com/google/go-jsonnet
   JSONNET_VERSION: v0.22.0
   # renovate: datasource=go depName=github.com/jsonnet-bundler/jsonnet-bundler
-  JB_VERSION: v0.6.0
+  JB_VERSION: v0.6.1
   # The checksum is of the linux-amd64 tarball; Renovate updates both together.
   # renovate: datasource=github-release-attachments depName=prometheus/prometheus
   PROMETHEUS_VERSION: v3.16.0
